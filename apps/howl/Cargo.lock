@@ -26,8 +26,7 @@ dependencies = [
 [[package]]
 name = "accesskit_atspi_common"
 version = "0.21.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "24f5baf62e34a4a6c30e3d697e4782f821a7337049c44c3b40576a27dfbb580d"
+source = "git+https://github.com/anomalyco/rune?rev=1f3a963069563315d5488fd8d3c26270d870f40c#1f3a963069563315d5488fd8d3c26270d870f40c"
 dependencies = [
  "accesskit",
  "accesskit_consumer",
@@ -63,8 +62,7 @@ dependencies = [
 [[package]]
 name = "accesskit_unix"
 version = "0.24.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "30d5192871228c54f1b0fb4a85cef000e11a3804f25d2165f14afa0daa67f3f6"
+source = "git+https://github.com/anomalyco/rune?rev=1f3a963069563315d5488fd8d3c26270d870f40c#1f3a963069563315d5488fd8d3c26270d870f40c"
 dependencies = [
  "accesskit",
  "accesskit_atspi_common",
