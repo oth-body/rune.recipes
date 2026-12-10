@@ -37,6 +37,15 @@ PREFIX=/usr/local scripts/install-linux.sh   # a system-wide copy (sudo)
 It builds the release binary and installs the `.desktop` entry and icon, so
 Howl opens WAV files from the file manager and shows up in the app launcher.
 
+Linux releases are packaged from the repository root:
+
+```sh
+release/linux.sh howl     # dist/release/howl/<version>/Howl-<version>-linux-<arch>.tar.gz
+```
+
+The tarball holds the release binary, the desktop entry, the icon and an
+`install.sh`; it is published as a GitHub release (`howl-v<version>`).
+
 ## Keys
 
 | Key | What it does |
