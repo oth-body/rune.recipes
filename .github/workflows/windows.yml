@@ -10,6 +10,10 @@ on:
         type: string
         required: true
         default: howl
+  # While the workflow is only on this branch (workflow_dispatch needs it on main) a push
+  # to the branch builds the artifact; removed before merging.
+  push:
+    branches: [howl-windows]
 
 permissions:
   contents: read
@@ -28,9 +32,15 @@ jobs:
           workspaces: apps/${{ inputs.app }}
       - run: release/windows.ps1 "$env:APP"
         env:
-          APP: ${{ inputs.app }}
+          APP: ${{ inputs.app || 'howl' }}
+      - name: Smoke-test the ZIP
+        run: |
+          Expand-Archive dist/release/howl/*/*.zip -DestinationPath "$env:TEMP\howl-smoke"
+          $exe = Get-ChildItem "$env:TEMP\howl-smoke" -Recurse -Filter howl.exe | Select-Object -First 1
+          $p = Start-Process $exe -ArgumentList "--probe" -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0) { throw "howl --probe exited $($p.ExitCode)" }
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.app }}-windows
-          path: dist/release/${{ inputs.app }}/**
+          name: ${{ inputs.app || 'howl' }}-windows
+          path: dist/release/${{ inputs.app || 'howl' }}/**
           if-no-files-found: error
