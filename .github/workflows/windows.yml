@@ -10,10 +10,6 @@ on:
         type: string
         required: true
         default: howl
-  # While the workflow is only on this branch (workflow_dispatch needs it on main) a push
-  # to the branch builds the artifact; removed before merging.
-  push:
-    branches: [howl-windows]
 
 permissions:
   contents: read
