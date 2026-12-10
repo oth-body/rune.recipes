@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Howl
+GenericName=Audio Recorder
+Comment=A small full-quality audio recorder with a waveform editor
+Exec=howl %f
+TryExec=howl
+Icon=dev.vogel.howl
+Terminal=false
+Categories=AudioVideo;Audio;Recorder;
+MimeType=audio/x-wav;audio/wav;
+StartupWMClass=dev.vogel.howl

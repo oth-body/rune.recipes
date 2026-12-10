@@ -32,6 +32,29 @@ jobs:
           workspaces: apps/${{ matrix.app }}
       - run: cargo check --locked --workspace
 
+  # Howl also runs on Linux; the app job above only checks it on macOS. The other apps are
+  # macOS-only (their recipes say so) and stay there.
+  app-linux:
+    name: ${{ matrix.app }} (linux)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [howl]
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      # cpal opens ALSA on Linux, so its headers must be there to build.
+      - name: Install Linux dependencies
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/${{ matrix.app }}
+      - run: cargo check --locked --workspace
+
   worker:
     runs-on: ubuntu-latest
     defaults:

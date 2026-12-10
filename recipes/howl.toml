@@ -3,7 +3,7 @@ slug = "howl"
 tagline = "A small full-quality audio recorder with a waveform editor."
 description = "Record from any input at full quality, see the waveform as it lands, trim it and save a WAV."
 status = "preview"
-platforms = ["macos"]
+platforms = ["macos", "linux"]
 path = "apps/howl"
 icon = "waveform"
 

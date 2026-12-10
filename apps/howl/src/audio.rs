@@ -137,11 +137,20 @@ impl Engine {
         }
         self.shared.capture.lock().unwrap_or_else(|e| e.into_inner()).clear();
         let shared = self.shared.clone();
+        // Every format cpal can hand a callback, not just the common ones: an ALSA or PipeWire
+        // device may open in 24-bit, 64-bit or unsigned 8-bit instead.
         let stream = match supported.sample_format() {
             SampleFormat::F32 => input_stream::<f32>(&dev, &cfg, keep, shared),
+            SampleFormat::F64 => input_stream::<f64>(&dev, &cfg, keep, shared),
+            SampleFormat::I8 => input_stream::<i8>(&dev, &cfg, keep, shared),
             SampleFormat::I16 => input_stream::<i16>(&dev, &cfg, keep, shared),
+            SampleFormat::I24 => input_stream::<cpal::I24>(&dev, &cfg, keep, shared),
             SampleFormat::I32 => input_stream::<i32>(&dev, &cfg, keep, shared),
+            SampleFormat::I64 => input_stream::<i64>(&dev, &cfg, keep, shared),
+            SampleFormat::U8 => input_stream::<u8>(&dev, &cfg, keep, shared),
             SampleFormat::U16 => input_stream::<u16>(&dev, &cfg, keep, shared),
+            SampleFormat::U32 => input_stream::<u32>(&dev, &cfg, keep, shared),
+            SampleFormat::U64 => input_stream::<u64>(&dev, &cfg, keep, shared),
             other => return Err(format!("Unsupported microphone format {other:?}")),
         }
         .map_err(|e| format!("Microphone: {e}"))?;
@@ -178,9 +187,16 @@ impl Engine {
         shared.playing.store(true, Relaxed);
         let stream = match supported.sample_format() {
             SampleFormat::F32 => output_stream::<f32>(&dev, &cfg, job, shared),
+            SampleFormat::F64 => output_stream::<f64>(&dev, &cfg, job, shared),
+            SampleFormat::I8 => output_stream::<i8>(&dev, &cfg, job, shared),
             SampleFormat::I16 => output_stream::<i16>(&dev, &cfg, job, shared),
+            SampleFormat::I24 => output_stream::<cpal::I24>(&dev, &cfg, job, shared),
             SampleFormat::I32 => output_stream::<i32>(&dev, &cfg, job, shared),
+            SampleFormat::I64 => output_stream::<i64>(&dev, &cfg, job, shared),
+            SampleFormat::U8 => output_stream::<u8>(&dev, &cfg, job, shared),
             SampleFormat::U16 => output_stream::<u16>(&dev, &cfg, job, shared),
+            SampleFormat::U32 => output_stream::<u32>(&dev, &cfg, job, shared),
+            SampleFormat::U64 => output_stream::<u64>(&dev, &cfg, job, shared),
             other => return Err(format!("Unsupported speaker format {other:?}")),
         }
         .map_err(|e| format!("Speaker: {e}"))?;

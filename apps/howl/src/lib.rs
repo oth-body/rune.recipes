@@ -490,13 +490,18 @@ impl App {
         };
         #[cfg(not(target_arch = "wasm32"))]
         tx.save_file(options, |s: &mut App, answer, tx| {
-            if let Ok(Some(mut path)) = answer {
-                if path.extension().is_none() {
-                    path.set_extension("wav");
+            match answer {
+                Ok(Some(mut path)) => {
+                    if path.extension().is_none() {
+                        path.set_extension("wav");
+                    }
+                    if s.save_to(&path) {
+                        s.resume(tx);
+                    }
                 }
-                if s.save_to(&path) {
-                    s.resume(tx);
-                }
+                // No file dialog on this desktop, or it failed: say so, don't fail silently.
+                Err(e) => s.notice = Some(format!("Couldn't show the save dialog: {e}")),
+                Ok(None) => {}
             }
         });
     }
@@ -514,8 +519,11 @@ impl App {
         };
         #[cfg(not(target_arch = "wasm32"))]
         tx.open_file(options, |s: &mut App, answer, _| {
-            if let Ok(Some(path)) = answer {
-                s.open_path(&path);
+            match answer {
+                Ok(Some(path)) => s.open_path(&path),
+                // No file dialog on this desktop, or it failed: say so, don't fail silently.
+                Err(e) => s.notice = Some(format!("Couldn't show the open dialog: {e}")),
+                Ok(None) => {}
             }
         });
     }
@@ -693,7 +701,7 @@ fn setup(s: &mut App, _: rune::Waker) {
     }
 }
 
-/// A WAV opened from Finder or dropped on the Dock icon.
+/// A WAV opened from the file manager or dropped on the app's icon.
 #[cfg(not(target_arch = "wasm32"))]
 fn on_open_files(s: &mut App, paths: &[PathBuf], tx: &mut Tx) {
     if let Some(path) = paths.first() {
@@ -716,7 +724,9 @@ fn poll(s: &mut App, _: f64, tx: &mut Tx) -> bool {
 }
 
 fn on_key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
-    if ev.mods.alt || ev.mods.ctrl {
+    // On macOS the shortcuts use ⌘ and a Ctrl chord is another app's; on Linux and Windows Ctrl
+    // is the shortcut key itself (Rune sets both `ctrl` and `cmd`), so it can't be turned away.
+    if ev.mods.alt || (ev.mods.ctrl && cfg!(target_os = "macos")) {
         return false;
     }
     let shift = ev.mods.shift;
@@ -741,6 +751,7 @@ fn on_key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
             ('t', _) => Cmd::Crop,
             ('=' | '+', _) => Cmd::ZoomIn,
             ('-', _) => Cmd::ZoomOut,
+            ('\\', _) => Cmd::ZoomFit,
             ('0', _) => Cmd::ZoomFit,
             _ => return false,
         },
@@ -852,7 +863,7 @@ pub fn run() {
         ..rune::AppSpec::new("Howl", SIZE, App::init, view::app)
     };
     let app = rune::App::new(spec).color_scheme(rune::ColorScheme::Dark).on_close_request(on_close).on_quit_request(on_quit).on_open_files(on_open_files);
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
     let app = app.titlebar(rune::Titlebar::new(view::TOP));
     with_menus(app).run();
 }

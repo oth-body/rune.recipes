@@ -8,7 +8,8 @@ use rune::{Align, Color, Cursor, Cx, Drag, El, MagnifyEvent, Phase, Side, TextSt
 use crate::wave::{self, Glyph, Pal, glyph, pal, timecode};
 use crate::{After, App, Cmd};
 
-/// The title strip; also the height the traffic lights centre in.
+/// The title strip: the traffic lights centre in it on macOS, and Rune's caption buttons where
+/// it draws the frame on Linux.
 pub const TOP: f32 = 38.0;
 const OVERVIEW: f32 = 34.0;
 const RULER: f32 = 24.0;
@@ -31,8 +32,12 @@ fn rule(p: &Pal, key: &'static str) -> El {
     el().key(key).h(1.0).w_full().fill(p.border)
 }
 
-pub fn app(s: &App, _: &mut Cx<App>) -> El {
+pub fn app(s: &App, cx: &mut Cx<App>) -> El {
     let p = pal();
+    // macOS's traffic lights sit in the strip's growing left spacer, and the native frame keeps
+    // its own buttons elsewhere: only Linux lays the strip out around the insets Rune reports.
+    let insets = cx.chrome_insets();
+    let insets = if cfg!(target_os = "linux") { insets } else { rune::ChromeInsets::default() };
     let stage = col().key("stage").grow(1.0).shrink().h_full().child(overview(s, p)).child(ruler(s, p)).child(editor(s, p));
     let mut root = col()
         .key("window")
@@ -46,7 +51,7 @@ pub fn app(s: &App, _: &mut Cx<App>) -> El {
                 tx.instant();
             }
         })
-        .child(top(s, p))
+        .child(top(s, p, insets))
         .child(rule(p, "rule-top"))
         .child(row().key("body").grow(1.0).shrink().w_full().child(stage).child(gutter(s, p)))
         .child(rule(p, "rule-bar"));
@@ -60,7 +65,7 @@ pub fn app(s: &App, _: &mut Cx<App>) -> El {
     root
 }
 
-fn top(s: &App, p: &Pal) -> El {
+fn top(s: &App, p: &Pal, insets: rune::ChromeInsets) -> El {
     let khz = s.doc.rate as f32 / 1000.0;
     let khz = if khz.fract() == 0.0 { format!("{khz:.0}") } else { format!("{khz:.1}") };
     let layout = if s.doc.channels() == 1 { "Mono" } else { "Stereo" };
@@ -75,6 +80,8 @@ fn top(s: &App, p: &Pal) -> El {
         .w_full()
         .center_y()
         .window_drag()
+        .pl(insets.leading)
+        .pr(insets.trailing)
         .child(el().key("top-left").w(0.0).grow(1.0))
         .child(title)
         .child(
