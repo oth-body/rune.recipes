@@ -55,6 +55,26 @@ jobs:
           workspaces: apps/${{ matrix.app }}
       - run: cargo check --locked --workspace
 
+  # Howl also runs on Windows; like the Linux job, this checks it on a platform the app job
+  # above doesn't cover.
+  app-windows:
+    name: ${{ matrix.app }} (windows)
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [howl]
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/${{ matrix.app }}
+      - run: cargo check --locked --workspace
+
   worker:
     runs-on: ubuntu-latest
     defaults:

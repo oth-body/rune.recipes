@@ -1,0 +1,36 @@
+name: Windows
+
+# Builds a Windows release ZIP by hand (Actions, Run workflow), then it can be attached to a
+# GitHub release. Linux releases are release/linux.sh; macOS releases are release.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Recipe slug to package
+        type: string
+        required: true
+        default: howl
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/${{ inputs.app }}
+      - run: release/windows.ps1 "$env:APP"
+        env:
+          APP: ${{ inputs.app }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.app }}-windows
+          path: dist/release/${{ inputs.app }}/**
+          if-no-files-found: error
